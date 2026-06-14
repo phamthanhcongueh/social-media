@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.local
+.DS_Store
+outputs/
+
+# Secrets / scratch
+API-KEYS.txt
+*.bak
