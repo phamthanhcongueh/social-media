@@ -8,6 +8,11 @@ export interface Config {
 
 export type Platform = "instagram" | "tiktok" | "facebook";
 
+// "competitor" = tracked to copy their viral content (the original use).
+// "koc" = your own Key Opinion Consumer / partnered creator, tracked to measure
+// their reach and engagement over time.
+export type CreatorType = "competitor" | "koc";
+
 export interface Creator {
   id: string;
   username: string;
@@ -18,6 +23,21 @@ export interface Creator {
   reelsCount30d: number;
   avgViews30d: number;
   lastScrapedAt: string;
+  type: CreatorType;
+}
+
+// One point-in-time capture of a creator's headline stats, appended on every
+// stats scrape so the KOC page can chart growth (CSV overwrites the live row,
+// but snapshots are append-only history).
+export interface KocSnapshot {
+  id: string;
+  creatorId: string;
+  username: string;
+  platform: Platform;
+  date: string; // ISO timestamp
+  followers: number;
+  reelsCount30d: number;
+  avgViews30d: number;
 }
 
 export interface Video {
