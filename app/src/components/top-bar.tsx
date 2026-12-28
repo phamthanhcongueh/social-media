@@ -7,6 +7,7 @@ const pageTitles: Record<string, string> = {
   "/videos": "Videos",
   "/run": "Run Pipeline",
   "/creators": "Creators",
+  "/koc": "KOC Tracking",
   "/configs": "Configs",
 };
 

@@ -2,7 +2,7 @@ import { parse } from "csv-parse/sync";
 import { stringify } from "csv-stringify/sync";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import path from "path";
-import type { Config, Creator, Video } from "./types";
+import type { Config, Creator, KocSnapshot, Video } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "..", "data");
 
@@ -39,7 +39,7 @@ export function writeConfigs(configs: Config[]) {
 }
 
 // Creators
-const CREATOR_COLUMNS = ["id", "username", "platform", "category", "profilePicUrl", "followers", "reelsCount30d", "avgViews30d", "lastScrapedAt"];
+const CREATOR_COLUMNS = ["id", "username", "platform", "category", "profilePicUrl", "followers", "reelsCount30d", "avgViews30d", "lastScrapedAt", "type"];
 
 export function readCreators(): Creator[] {
   const raw = readCsv<Record<string, string>>("creators.csv");
@@ -54,11 +54,36 @@ export function readCreators(): Creator[] {
     reelsCount30d: parseInt(r.reelsCount30d || "0", 10) || 0,
     avgViews30d: parseInt(r.avgViews30d || "0", 10) || 0,
     lastScrapedAt: r.lastScrapedAt || "",
+    // Legacy rows (no type column) are competitors — the original use.
+    type: (r.type === "koc" ? "koc" : "competitor") as Creator["type"],
   }));
 }
 
 export function writeCreators(creators: Creator[]) {
   writeCsv("creators.csv", creators as unknown as Record<string, unknown>[], CREATOR_COLUMNS);
+}
+
+// KOC snapshots (append-only growth history)
+const SNAPSHOT_COLUMNS = ["id", "creatorId", "username", "platform", "date", "followers", "reelsCount30d", "avgViews30d"];
+
+export function readKocSnapshots(): KocSnapshot[] {
+  const raw = readCsv<Record<string, string>>("koc_snapshots.csv");
+  return raw.map((r) => ({
+    id: r.id || "",
+    creatorId: r.creatorId || "",
+    username: r.username || "",
+    platform: (r.platform === "tiktok" || r.platform === "facebook" ? r.platform : "instagram") as KocSnapshot["platform"],
+    date: r.date || "",
+    followers: parseInt(r.followers || "0", 10) || 0,
+    reelsCount30d: parseInt(r.reelsCount30d || "0", 10) || 0,
+    avgViews30d: parseInt(r.avgViews30d || "0", 10) || 0,
+  }));
+}
+
+export function appendKocSnapshot(snapshot: KocSnapshot) {
+  const snapshots = readKocSnapshots();
+  snapshots.push(snapshot);
+  writeCsv("koc_snapshots.csv", snapshots as unknown as Record<string, unknown>[], SNAPSHOT_COLUMNS);
 }
 
 // Videos
